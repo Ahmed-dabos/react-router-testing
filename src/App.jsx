@@ -1,30 +1,31 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom"
+import {createBrowserRouter,RouterProvider,createRoutesFromElements, Route } from "react-router-dom"
+import { useState } from "react"
 import Layout from "./components/Layout"
-import Home from "./pages/Home"
+import Home,{loader as catsLoader} from "./pages/Home"
 import About from "./pages/About"
-import Shop from "./pages/Shop"
+import Shop,{loader as productsLoader} from "./pages/Shop"
 import Contact from "./pages/Contact"
 import Cart from "./pages/Cart"
 import Login from "./pages/Login"
-import Category from "./pages/Category"
-import Product from "./pages/Product"
+import Category,{loader as categoryLoader} from "./pages/Category"
+import Product,{loader as productLoader} from "./pages/Product"
 import "./App.css"
 function App() {
+  const [cart , setCart] = useState([])
+  const router = createBrowserRouter(createRoutesFromElements(
+             <Route element={<Layout />}>
+            <Route index element={<Home />}  loader={catsLoader}/>
+            <Route path="about" element={<About />} />
+            <Route path="shop" element={<Shop cart={cart} setCart={setCart} />} loader={productsLoader}  />
+            <Route path="contact" element={<Contact />} />
+            <Route path="cart" element={<Cart cart={cart} setCart={setCart} />}  />
+            <Route path="login" element={<Login />} />
+            <Route path="/:category" element={<Category cart={cart} setCart={setCart} />} loader={categoryLoader} />
+            <Route path=":category/product/:id" element={<Product cart={cart} setCart={setCart} />} loader={productLoader} />
+          </Route>
+  ))
   return(
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="about" element={<About />} />
-          <Route path="shop" element={<Shop />} />
-          <Route path="contact" element={<Contact />} />
-          <Route path="cart" element={<Cart />} />
-          <Route path="login" element={<Login />} />
-          <Route path="/:category" element={<Category />} />
-          <Route path="/product/:id" element={<Product />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <RouterProvider router={router} />
   )
 }
 export default App

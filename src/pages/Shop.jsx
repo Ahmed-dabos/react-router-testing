@@ -1,42 +1,44 @@
-import { useEffect, useState } from "react";
-import {Link} from "react-router-dom"
-function Shop() {
-  const [products, setProducts] = useState([]);
-  const [total, setTotal] = useState(0);       
-  const [page, setPage] = useState(1);         
-  const limit = 10;                           
+import {Link, useLoaderData ,useSearchParams} from "react-router-dom"
+import AddToCart from "../components/AddToCart";
 
-  useEffect(() => {
-    const skip = (page - 1) * limit;
+export async function loader({ request }) {
+  const url = new URL(request.url);
+  const page = Number(url.searchParams.get("page")) || 1;
+  const limit = 10;
+  const skip = (page - 1) * limit;
+  const res = await fetch(`https://dummyjson.com/products?limit=${limit}&skip=${skip}`);
+  const data = await res.json();
 
-    fetch(`https://dummyjson.com/products?limit=${limit}&skip=${skip}`)
-      .then(res => res.json())
-      .then(data => {
-        setProducts(data.products);
-        setTotal(data.total); 
-      });
-  }, [page]);
-
-  const totalPages = Math.ceil(total / limit);
-
+  return {
+    products: data.products,
+    total: data.total,
+    page,
+    limit
+  };
+}
+function Shop(props) {
+const [params, setParams] = useSearchParams()
+const {products ,total, page , limit} =useLoaderData()
+const totalPages = Math.ceil(total / limit)
   return (
     <div className="shop-page">
       <h2>Shop</h2>
       <main className="products">
       {products.map(p => (
-        <Link to={`/product/${p.id} `} key={p.id}>
-        <div  className="product">
+        <div  className="product" key={p.id}>
+          <Link to={`product/${p.id} `} >
           <img src={p.thumbnail} alt={p.title} width="100" />
           <h4>{p.title}</h4>
           <h4>{p.price}</h4>
-        </div>
         </Link>
+        <AddToCart product={p} setCart={props.setCart} cart={props.cart}/>
+        </div>
       ))}
       </main>
       <div style={{ marginTop: "20px" }}>
         <button 
           disabled={page === 1} 
-          onClick={() => setPage(page - 1)}
+          onClick={() => setParams({page: page - 1})}
         >
           Prev
         </button>
@@ -45,7 +47,7 @@ function Shop() {
 
         <button 
           disabled={page === totalPages} 
-          onClick={() => setPage(page + 1)}
+          onClick={() => setParams({page: page + 1})}
         >
           Next
         </button>
